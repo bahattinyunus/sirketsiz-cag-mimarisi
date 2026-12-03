@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Local databases / runtime artifacts
+*.db
+*.sqlite3
+*.log
+
+# C++ / CMake build artifacts
+cmake-build-*/
+*.o
+*.obj
+*.exe
+*.out
+
+# Solidity artifacts
+artifacts/
+cache/
+out/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
