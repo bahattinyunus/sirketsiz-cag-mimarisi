@@ -8,6 +8,8 @@
 [![Solidity 0.8.24](https://img.shields.io/badge/Solidity-0.8.24-363636.svg)](contracts/pop_up_tribe.sol)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
+![Şirketsiz Çağ Mimarisi Hero Banner](docs/assets/hero_banner.svg)
+
 > *"Kitle, her zaman bireysel otonominin ve zihinsel bütünlüğün mezarı olmuştur. Gerçek uyanış, sürünün psikozundan kopup kendi merkezini inşa etmekle başlar."* — **Carl G. Jung**
 >
 > *"Fabrikalar, okullar, kışlalar ve hastaneler birbirine benzer; çünkü hepsi aynı hiyerarşik itaat ve gözetim mekanizmasıyla tasarlanmıştır."* — **Michel Foucault**
@@ -54,6 +56,9 @@ flowchart LR
 Bu depo, otonom bireyin teknik altyapısını kuran modüllerden oluşur. Klasik bir organizasyon şemasının, yapay zeka ve donanım limitlerinde nasıl simüle edildiğini gösterir.
 
 ### 🧠 [`orchestration/`](orchestration/) — Bilişsel Orkestrasyon Katmanı
+
+![Bilişsel Orkestrasyon ve eBPF Self-Healing](docs/assets/orchestration_layer.svg)
+
 Bir sistem mimarının, kendi lokal ağındaki yapay zeka ajanlarını bir C++ thread havuzu yönetir gibi yönettiği çekirdek modüldür.
 - **Ajan Dispatcher ([`dispatcher.py`](orchestration/dispatcher.py)):** Öncelik kuyruklu görev atama, `ContextPacket` token bütçeli bağlam enjeksiyonu ve kurumsal gürültüyü kesen `DeepWorkShield`.
 - **Edge-AI Köprüsü ([`edge_bridge.py`](orchestration/edge_bridge.py)):** Yerel donanım algılama (CPU/RAM/CUDA/Jetson/eBPF) ile `Ollama`, OpenAI uyumlu yerel sunucular ve çevrimdışı Edge simülatörü adaptörleri.
@@ -61,16 +66,28 @@ Bir sistem mimarının, kendi lokal ağındaki yapay zeka ajanlarını bir C++ t
 - **C++20 Yerel Thread Havuzu ([`agent_pool.hpp`](orchestration/native/agent_pool.hpp)):** `std::jthread`, `std::stop_token` ve öncelik kuyruğu kullanan yüksek performanslı yerel çekirdek.
 
 ### ⛺ [`swarm_protocols/`](swarm_protocols/) — Geçici Otonom Kabileler (Pop-Up Tribes)
+
+![Geçici Otonom Kabileler P2P Ağı](docs/assets/popup_tribes_mesh.svg)
+
 Patron-işçi veya departman ilişkisi bitti. Büyük bir proje (örn: otonom robotik bir arayüz veya siber güvenlik altyapısı) geldiğinde, farklı uzmanlıklara sahip bağımsız düğümler (diğer sistem mimarları, donanımcılar) P2P (Peer-to-Peer) protokolleri üzerinden geçici bir kabile kurar.
 - **Kabile Çağrısı (Tribe Call — [`tribe_call.py`](swarm_protocols/tribe_call.py)):** Ağ üzerinde *"Şu donanım profiline ve şu uzmanlığa sahip bir düğüm (Node) aranıyor"* imzalı P2P çağrısı ve itibar/donanım eşleştiricisi.
-- **Gerçek TCP P2P Mesh ([`p2p_mesh.py`](swarm_protocols/p2p_mesh.py)):** `asyncio` TCP üzerinde uzunluk-önekli JSON çerçeveleme ve karşılıklı **Ed25519 Challenge-Response** el sıkışması.
+- **Gerçek TCP P2P Mesh & Gossip ([`p2p_mesh.py`](swarm_protocols/p2p_mesh.py), [`gossip.py`](swarm_protocols/gossip.py)):** `asyncio` TCP üzerinde uzunluk-önekli JSON çerçeveleme, karşılıklı **Ed25519 Challenge-Response** el sıkışması ve merkeziyetsiz geçişli `gossip_discover()` düğüm keşfi.
+- **Uçtan Uca Şifreli Kanal ([`crypto_channel.py`](swarm_protocols/crypto_channel.py)):** Ephemeral **X25519** anahtar değişimi, HKDF-SHA256 ve **AES-256-GCM** kimlik doğrulamalı zarf şifreleme.
 - **Sıfır-Güven İşbirliği ([`tribe_lifecycle.py`](swarm_protocols/tribe_lifecycle.py) & [`contracts/pop_up_tribe.sol`](contracts/pop_up_tribe.sol)):** Proje bitiminde kar paylaşımını (`10_000` BPS) ve teminat kesintisini (slashing) baştan kilitleyen oyun teorisi destekli akıllı kontrat. İş biter, kontrat çalışır, kabile dağılır. Herkes göçebe özgürlüğüne geri döner.
 
 ### ⚖️ [`trust_graph/`](trust_graph/) — Post-HR Güven Ağı
+
+![Post-HR Güven Ağı ve Oyun Teorisi](docs/assets/trust_graph_merit.svg)
+
 İnsan kaynakları departmanları, yalanlarla dolu CV'ler ve yapay performans mülakatları insan fıtratındaki *"gerçek itibar"* (liyakat) kavramını yok etti. Bu yapıda CV yoktur.
-- **Kriptografik Kimlik & İş Kanıtı ([`identity.py`](trust_graph/identity.py), [`proof_of_work.py`](trust_graph/proof_of_work.py)):** Ed25519 egemen kimlik (`did:sovereign:...`), SHA-256 hashcash iş kanıtı (git commit'ler, mimari kriz çözümleri, güvenlik denetimleri) ve kurcalamaya karşı korumalı zincirleme onay defteri (`AttestationLedger`).
+- **Kriptografik Kimlik & İş Kanıtı ([`identity.py`](trust_graph/identity.py), [`proof_of_work.py`](trust_graph/proof_of_work.py)):** Ed25519 egemen kimlik (`did:sovereign:...`), SHA-256 hashcash iş kanıtı ve kurcalamaya karşı korumalı zincirleme onay defteri (`AttestationLedger`).
+- **Gerçek Git Commit PoW Madencisi ([`git_miner.py`](trust_graph/git_miner.py)):** Doğrudan yerel Git geçmişindeki gerçek commit'lerden ve diff büyüklüklerinden imzalı `WorkProof` üreten madenci.
+- **Şifreli Anahtar Deposu & SQLite Kasa ([`storage.py`](trust_graph/storage.py)):** PBKDF2-HMAC-SHA256 + AES-256-GCM şifreli Ed25519 `EncryptedKeystore` ve bütünlük doğrulamalı SQLite `SovereignVault`.
 - **EigenTrust İtibar Motoru ([`reputation.py`](trust_graph/reputation.py)):** Yalnızca doğrulanmış Proof-of-Work temelli ön-güvene dayanan iteratif EigenTrust algoritması.
 - **Oyun Teorisi ([`game_theory.py`](trust_graph/game_theory.py)):** Sistem, ağdaki kötü niyetli, kaytarıcı (freerider) veya kapalı Sybil kümelerini matematiksel olarak dışlayacak ve Nash dengesinde dürüstlüğü baskın strateji yapacak teminat hesaplarıyla tasarlanmıştır.
+
+### 🎛️ [`dashboard/`](dashboard/) — Canlı Web Komuta Merkezi (Sovereign Command Center)
+Sıfır harici bağımlılıklı (`ThreadingHTTPServer` + tek sayfa arayüz) yerel kontrol paneli; canlı Trust Graph SVG görselleştirmesi, Deep Work Shield anahtarı, anlık görev atama, eBPF hata enjeksiyonu ve Pop-Up Tribe slashing simülasyonu sunar.
 
 ---
 
@@ -99,6 +116,15 @@ python sovereign_cli.py trust-audit
 # Bilişsel Orkestrasyon & CUDA/eBPF Self-Healing döngüsü:
 python sovereign_cli.py orchestrate
 
+# Gerçek Git commit geçmişinden kriptografik Proof-of-Work üret:
+python sovereign_cli.py mine-git --limit 5
+
+# PBKDF2 + AES-256-GCM şifreli Ed25519 anahtar kasası oluştur:
+python sovereign_cli.py vault-init --out node_key.json --passphrase "sifre"
+
+# Canlı Web Komuta Merkezini (http://127.0.0.1:8765) başlat:
+python sovereign_cli.py dashboard
+
 # İstanbul + Berlin (Jetson Orin) + Tokyo (eBPF) yarı göçebe kabile simülasyonu:
 python examples/nomad_tribe_simulation.py
 ```
@@ -123,8 +149,9 @@ ctest --test-dir build --output-on-failure
 |---|---|
 | [`orchestration/`](orchestration/) | `AgentDispatcher`, `DeepWorkShield`, `EdgeLLMBackend`, `SelfHealingLoop` |
 | [`orchestration/native/`](orchestration/native/) | C++20 `AgentThreadPool` (`std::jthread`) & Linux CO-RE `ebpf_watchdog.bpf.c` |
-| [`swarm_protocols/`](swarm_protocols/) | `P2PNode` (Ed25519 TCP mesh), `TribeCall`, `TribeMatcher`, `PopUpTribe` |
-| [`trust_graph/`](trust_graph/) | `SovereignIdentity`, Hashcash `WorkProof`, `AttestationLedger`, `EigenTrust`, `FreeriderDetector` |
+| [`swarm_protocols/`](swarm_protocols/) | `P2PNode` (Ed25519 TCP mesh + Gossip), `crypto_channel` (X25519+AES-GCM), `TribeCall`, `PopUpTribe` |
+| [`trust_graph/`](trust_graph/) | `SovereignIdentity`, `git_miner`, `EncryptedKeystore`, `SovereignVault`, `EigenTrust`, `FreeriderDetector` |
+| [`dashboard/`](dashboard/) | Sıfır bağımlılıklı Canlı Web Komuta Merkezi (`DashboardServer`, `MissionControlState`, `index.html`) |
 | [`contracts/pop_up_tribe.sol`](contracts/pop_up_tribe.sol) | Solidity `^0.8.24` Sıfır-Güven Escrow, Slashing ve Otomatik Dağılma Kontratı |
 | [`sovereign_cli.py`](sovereign_cli.py) | Birleşik `sovereign` CLI arayüzü (`demo`, `node-info`, `orchestrate`, `trust-audit`) |
 | [`examples/nomad_tribe_simulation.py`](examples/nomad_tribe_simulation.py) | Çok lokasyonlu yarı göçebe kabile ve defector slashing senaryosu |
@@ -137,7 +164,8 @@ ctest --test-dir build --output-on-failure
 
 - [x] **V0.1 — Çekirdek Orkestrasyon & Güven Ağı:** Ajan orkestrasyon betiklerinin (`Python` / `C++20` / `eBPF`), Edge-AI donanım köprüsünün ve Ed25519 + EigenTrust tabanlı Post-HR Güven Ağının ayağa kaldırılması.
 - [x] **V0.5 — Swarm Protocol Beta:** Bağımsız düğümler arasında gerçek TCP P2P Ed25519 el sıkışması, Kabile Çağrısı eşleşmesi, uzaktan görev icrası ve oyun teorisi destekli slashing / escrow akıllı kontratı (`contracts/pop_up_tribe.sol`).
-- [ ] **V1.0 — Merkeziyetsiz Şirketsiz Çağ Platformu:** libp2p / QUIC keşif ağı, zincir üstü DAO/L2 doğrulama köprüsü ve tüm yapının küresel bir "Şirketsiz Çağ" platformuna dönüşmesi.
+- [x] **V1.0-Alpha — Egemen Düğüm Altyapısı:** X25519+AES-256-GCM şifreli kanal, geçişli Gossip eş keşfi, gerçek Git PoW madencisi, şifreli Ed25519 kasa, SQLite kalıcı defter ve canlı Web Komuta Merkezi (`dashboard/`).
+- [ ] **V1.0 — Merkeziyetsiz Şirketsiz Çağ Platformu:** İnternet ölçeğinde libp2p / QUIC keşif ağı ve zincir üstü L2 doğrulama köprüsü ile küresel dağıtık üretim ağı.
 
 ---
 

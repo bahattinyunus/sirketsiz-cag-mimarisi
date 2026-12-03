@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sirketsiz-cag-mimarisi"
-version = "0.5.0"
+version = "1.0.0a1"
 description = "Sirketsiz Cag Mimarisi (Company-less Age Architecture): Sovereign Nodes, Cognitive Orchestration, Pop-Up Tribes P2P, and Post-HR Trust Graph."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -35,8 +35,11 @@ dev = [
 sovereign = "sovereign_cli:main"
 
 [tool.setuptools]
-packages = ["orchestration", "swarm_protocols", "trust_graph"]
+packages = ["dashboard", "orchestration", "swarm_protocols", "trust_graph"]
 py-modules = ["sovereign_cli"]
+
+[tool.setuptools.package-data]
+dashboard = ["*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -32,10 +32,13 @@ from swarm_protocols import (
 )
 from trust_graph import (
     AttestationLedger,
+    EncryptedKeystore,
     SovereignIdentity,
+    SovereignVault,
     TrustGraph,
     compute_nash_deterrent_stake,
     create_attestation,
+    mine_git_history,
     mine_work_proof,
 )
 
@@ -368,6 +371,51 @@ async def _run_full_demo() -> int:
     return 0
 
 
+def cmd_mine_git(repo: str, limit: int, difficulty: int, vault_path: str | None) -> int:
+    ident = SovereignIdentity.generate("git-miner")
+    proofs = mine_git_history(ident, repo_path=repo, limit=limit, difficulty=difficulty)
+    print(f"=== GIT PROOF-OF-WORK MINER ({len(proofs)} commits) ===")
+    print(f"Signer Node : {ident.node_id}")
+    for p in proofs:
+        print(
+            f"  * {p.artifact_ref:<18} weight={p.complexity_weight:4.2f} "
+            f"pow={p.pow_hash[:12]}... | {p.summary}"
+        )
+    if vault_path:
+        with SovereignVault(vault_path) as vault:
+            ledger = vault.load_ledger()
+            for p in proofs:
+                ledger.add_work_proof(p)
+            vault.save_ledger(ledger)
+            print(f"Persisted {len(proofs)} proofs to SovereignVault: {vault_path}")
+    return 0
+
+
+def cmd_vault_init(out_path: str, passphrase: str, alias: str) -> int:
+    ident = SovereignIdentity.generate(alias or "sovereign-node")
+    saved = EncryptedKeystore.save_identity(out_path, ident, passphrase)
+    reloaded = EncryptedKeystore.load_identity(saved, passphrase)
+    assert reloaded.node_id == ident.node_id
+    print(f"=== ENCRYPTED SOVEREIGN KEYSTORE INITIALIZED ===")
+    print(f"Path    : {saved}")
+    print(f"Node ID : {reloaded.node_id}")
+    print(f"Alias   : {reloaded.alias}")
+    return 0
+
+
+def cmd_dashboard(host: str, port: int) -> int:
+    from dashboard import DashboardServer
+
+    server = DashboardServer(host=host, port=port)
+    print(f"Sovereign Command Center listening on http://{host}:{port}")
+    print("Press Ctrl+C to stop.")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        server.stop()
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     _configure_utf8_stdout()
     parser = argparse.ArgumentParser(
@@ -380,6 +428,21 @@ def main(argv: Sequence[str] | None = None) -> int:
     sub.add_parser("orchestrate", help="Run Cognitive Orchestrator & Self-Healing demo")
     sub.add_parser("trust-audit", help="Run Post-HR Trust Graph & Freerider/Sybil audit")
 
+    p_mine = sub.add_parser("mine-git", help="Mine real Git commit history into WorkProofs")
+    p_mine.add_argument("--repo", default=".", help="Path to git repository")
+    p_mine.add_argument("--limit", type=int, default=5, help="Number of commits to mine")
+    p_mine.add_argument("--difficulty", type=int, default=2, help="Hashcash leading zeros")
+    p_mine.add_argument("--vault", default=None, help="Optional SQLite SovereignVault path")
+
+    p_vault = sub.add_parser("vault-init", help="Create PBKDF2+AES-256-GCM encrypted keystore")
+    p_vault.add_argument("--out", required=True, help="Output keystore JSON path")
+    p_vault.add_argument("--passphrase", required=True, help="Encryption passphrase")
+    p_vault.add_argument("--alias", default="sovereign-node", help="Node alias")
+
+    p_dash = sub.add_parser("dashboard", help="Launch live Web Command Center UI")
+    p_dash.add_argument("--host", default="127.0.0.1", help="Bind host")
+    p_dash.add_argument("--port", type=int, default=8765, help="Bind port")
+
     args = parser.parse_args(argv)
     if args.command == "node-info":
         return cmd_node_info()
@@ -389,6 +452,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         return cmd_orchestrate()
     if args.command == "demo":
         return asyncio.run(_run_full_demo())
+    if args.command == "mine-git":
+        return cmd_mine_git(args.repo, args.limit, args.difficulty, args.vault)
+    if args.command == "vault-init":
+        return cmd_vault_init(args.out, args.passphrase, args.alias)
+    if args.command == "dashboard":
+        return cmd_dashboard(args.host, args.port)
     return 1
 
 

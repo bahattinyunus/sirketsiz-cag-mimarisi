@@ -12,6 +12,11 @@ from typing import Any, Awaitable, Callable
 
 from orchestration.dispatcher import AgentDispatcher
 from orchestration.models import AgentTask, TaskPriority
+from swarm_protocols.gossip import (
+    GossipDirectory,
+    SignedPeerAnnouncement,
+    create_peer_announcement,
+)
 from swarm_protocols.node import NodeProfile
 from swarm_protocols.tribe_call import (
     TribeBid,
@@ -78,6 +83,7 @@ class P2PNode:
 
         self._server: asyncio.AbstractServer | None = None
         self.peers: dict[str, PeerEntry] = {}
+        self.gossip = GossipDirectory()
         self.received_calls: list[TribeCall] = []
         self.dissolution_notices: list[dict[str, Any]] = []
 
@@ -104,6 +110,7 @@ class P2PNode:
                 deep_work_mode=self.profile.deep_work_mode,
                 metadata=self.profile.metadata,
             )
+            self.gossip.merge([create_peer_announcement(self.identity, self.profile)])
         return self.port
 
     async def stop(self) -> None:
@@ -206,6 +213,20 @@ class P2PNode:
                 notice = dict(msg["notice"])
                 self.dissolution_notices.append(notice)
                 await _send_frame(writer, {"type": "ACK", "tribe_id": notice.get("tribe_id")})
+
+            elif msg_type == "PEER_EXCHANGE":
+                incoming = [
+                    SignedPeerAnnouncement.from_dict(item)
+                    for item in msg.get("announcements", [])
+                ]
+                self.gossip.merge(incoming)
+                await _send_frame(
+                    writer,
+                    {
+                        "type": "PEER_TABLE",
+                        "announcements": [a.to_dict() for a in self.gossip.all_announcements()],
+                    },
+                )
 
         except (asyncio.IncompleteReadError, asyncio.TimeoutError, ConnectionError, ValueError):
             pass
@@ -407,6 +428,42 @@ class P2PNode:
             return_exceptions=True,
         )
         return sum(1 for a in acks if a is True)
+
+    async def gossip_discover(self, seed_host: str, seed_port: int) -> list[PeerEntry]:
+        """Exchange signed peer tables with a seed node and connect newly discovered peers."""
+        reader, writer, seed_peer = await self._open_authenticated_channel(seed_host, seed_port)
+        discovered: list[PeerEntry] = []
+        try:
+            self.gossip.merge([create_peer_announcement(self.identity, self.profile)])
+            await _send_frame(
+                writer,
+                {
+                    "type": "PEER_EXCHANGE",
+                    "announcements": [a.to_dict() for a in self.gossip.all_announcements()],
+                },
+            )
+            resp = await asyncio.wait_for(_recv_frame(reader), timeout=5.0)
+            if resp.get("type") != "PEER_TABLE":
+                raise RuntimeError(f"Unexpected PEER_EXCHANGE response: {resp}")
+            incoming = [
+                SignedPeerAnnouncement.from_dict(item)
+                for item in resp.get("announcements", [])
+            ]
+            self.gossip.merge(incoming)
+        finally:
+            writer.close()
+            await writer.wait_closed()
+
+        discovered.append(seed_peer)
+        for ann in self.gossip.all_announcements():
+            if ann.node_id == self.node_id or ann.node_id in self.peers:
+                continue
+            try:
+                peer = await self.connect_peer(ann.host, ann.port)
+                discovered.append(peer)
+            except Exception:
+                pass
+        return discovered
 
 
 def BPS_SPLIT(n_members: int) -> int:

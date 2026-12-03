@@ -1,5 +1,17 @@
-"""Swarm Protocols: Pop-Up Tribes Discovery, TCP P2P Mesh & Zero-Trust Settlement."""
+"""Swarm Protocols: Pop-Up Tribes Discovery, TCP P2P Mesh, X25519 Crypto & Gossip."""
 
+from swarm_protocols.crypto_channel import (
+    EncryptedEnvelope,
+    EphemeralKeyExchange,
+    open_json,
+    seal_json,
+)
+from swarm_protocols.gossip import (
+    GossipDirectory,
+    SignedPeerAnnouncement,
+    create_peer_announcement,
+    verify_peer_announcement,
+)
 from swarm_protocols.node import HardwareProfile, NodeProfile
 from swarm_protocols.p2p_mesh import P2PNode, PeerEntry
 from swarm_protocols.tribe_call import (
@@ -25,6 +37,9 @@ from swarm_protocols.tribe_lifecycle import (
 __all__ = [
     "BPS_DENOMINATOR",
     "CandidateDecision",
+    "EncryptedEnvelope",
+    "EphemeralKeyExchange",
+    "GossipDirectory",
     "HardwareProfile",
     "HardwareRequirement",
     "MatchResult",
@@ -33,13 +48,18 @@ __all__ = [
     "PeerEntry",
     "PopUpTribe",
     "SettlementResult",
+    "SignedPeerAnnouncement",
     "TribeBid",
     "TribeCall",
     "TribeMatcher",
     "TribeMember",
     "TribeState",
+    "create_peer_announcement",
     "create_tribe_bid",
     "create_tribe_call",
+    "open_json",
+    "seal_json",
+    "verify_peer_announcement",
     "verify_tribe_bid",
     "verify_tribe_call",
 ]

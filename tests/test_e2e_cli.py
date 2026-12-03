@@ -54,3 +54,10 @@ def test_nomad_tribe_simulation() -> None:
     assert proc.returncode == 0, proc.stderr
     assert "Slashed stake total : 3000" in proc.stdout
     assert "tier=OSTRACIZED" in proc.stdout
+
+
+def test_cli_mine_git() -> None:
+    proc = _run_py("sovereign_cli.py", "mine-git", "--limit", "2")
+    assert proc.returncode == 0, proc.stderr
+    assert "GIT PROOF-OF-WORK MINER" in proc.stdout
+    assert "git:" in proc.stdout

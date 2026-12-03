@@ -99,3 +99,12 @@ sequenceDiagram
 ## 5. Akıllı Kontrat (`contracts/pop_up_tribe.sol`)
 
 `PopUpTribeEscrow` kontratı harici bağımlılık içermez (`^0.8.24`), `nonReentrant` kilidi ve **Checks-Effects-Interactions (CEI)** pull-payment (`withdraw()`) deseni uygular. İhanet eden (deliverable teslim etmeyen veya çoğunluk tarafından `flagDefector` ile işaretlenen) üyelerin teminatları (`slashedTotal`) dürüst üyeler arasında `shareBps` oranında paylaştırılır ve kabile `Dissolved` durumuna geçer.
+
+---
+
+## 6. V1.0-Alpha Genişletmeleri
+
+- **Şifreli Anahtar Deposu & Kalıcı Kasa (`trust_graph/storage.py`)**: `EncryptedKeystore`, Ed25519 özel anahtarını `PBKDF2HMAC(SHA256, 200_000 iterations)` + `AES-256-GCM` ile diske yazar; `SovereignVault` ise `AttestationLedger` zincirini SQLite üzerinde tutar ve her yüklemede tüm kriptografik hash zincirini yeniden doğrular.
+- **Git Commit İş Kanıtı Madencisi (`trust_graph/git_miner.py`)**: Yerel Git geçmişindeki gerçek commit diff istatistiklerinden (`files_changed`, `insertions`, `deletions`) karmaşıklık ağırlığı türeterek Ed25519 imzalı `WorkProof` kayıtları üretir.
+- **X25519 Şifreli Kanal & Geçişli Gossip (`swarm_protocols/crypto_channel.py`, `gossip.py`)**: Ephemeral X25519 + HKDF-SHA256 oturum anahtarı ve AES-256-GCM zarf şifreleme; `P2PNode.gossip_discover()` ile yalnızca bir tohum (seed) düğüm üzerinden tüm ağdaki imzalı eş tablolarını doğrulayıp bağlantı kurma.
+- **Web Komuta Merkezi (`dashboard/`)**: Python standart kütüphanesi (`ThreadingHTTPServer`) üzerinde koşan sıfır bağımlılıklı canlı kontrol paneli (`GET /api/overview`, `GET /api/trust`, `POST /api/shield`, `POST /api/dispatch`, `POST /api/fault`, `POST /api/tribe/simulate`).
