@@ -176,3 +176,7 @@ Bu repo; toplantılara ve takım içi yapay uyum süreçlerine inanmayan, vizyon
 Eğer hiyerarşik bir dişli olmak yerine, kendi obanın beyi olmak istiyorsan, kodlarını bu anayasaya uygun olarak ekle.
 
 > *Sistemi anlayanlar, onu yıkanlar arasından çıkar.*
+
+<p align="center">
+  <sub>Design by <strong>Arat Dynamics</strong></sub>
+</p>
